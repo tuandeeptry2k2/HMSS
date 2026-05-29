@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useAuth } from '@/hooks/use-auth'
 
+export const dynamic = 'force-dynamic'
+
 // Maps backend error codes to user-friendly messages
 const ERROR_MESSAGES: Record<string, string> = {
   access_denied:    'Google sign-in was cancelled.',
@@ -14,13 +16,13 @@ const ERROR_MESSAGES: Record<string, string> = {
 }
 
 export default function GoogleCallbackPage() {
-  const params = useSearchParams()
+  const searchParams = useSearchParams()
   const { login } = useAuth()
 
   useEffect(() => {
-    const token = params.get('token')
-    const role  = params.get('role')
-    const error = params.get('error')
+    const token = searchParams.get('token')
+    const role  = searchParams.get('role')
+    const error = searchParams.get('error')
 
     if (error) {
       const msg = ERROR_MESSAGES[error] ?? 'Sign-in failed. Please try again.'
@@ -34,21 +36,18 @@ export default function GoogleCallbackPage() {
     }
 
     try {
-      // Minimal JWT decode to extract userId and email for AuthUser
       const payload = JSON.parse(atob(token.split('.')[1]))
 
       login({
         token,
         userId:   payload.sub,
-        role:     role,                           // use query param — safer than parsing ClaimTypes.Role URI
-        fullName: payload.email ?? 'User',        // JWT has no name claim; email is readable fallback
+        role:     role,
+        fullName: payload.email ?? 'User',
         expiresAt: new Date(payload.exp * 1000).toISOString(),
       })
 
-      // Set cookie for middleware route protection (same as password login)
       document.cookie = `hmss_token=${token}; path=/; max-age=${30 * 60}; SameSite=Strict`
 
-      // Role-based redirect
       if (role === 'Tenant')      window.location.href = '/tenant/requests'
       else if (role === 'Owner')  window.location.href = '/owner/property'
       else if (role === 'SystemAdmin') window.location.href = '/admin/users'
@@ -56,7 +55,7 @@ export default function GoogleCallbackPage() {
     } catch {
       window.location.href = '/login?error=Invalid+token'
     }
-  }, [params, login])
+  }, [])
 
   return (
     <div className="flex min-h-screen items-center justify-center">
