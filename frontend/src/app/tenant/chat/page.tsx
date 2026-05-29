@@ -8,6 +8,8 @@ import { ChatBox } from '@/components/shared/ChatBox'
 import { clearUnreadChat } from '@/components/chat/chat-notification-toast'
 import type { ConversationListItemDto } from '@/types/chat'
 
+export const dynamic = 'force-dynamic'
+
 export default function TenantChatPage() {
   const router = useRouter()
   const searchParams = useSearchParams()

@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { listingsApi } from '@/lib/api/listings'
 
+export const dynamic = 'force-dynamic'
+
 function NewListingContent() {
   const router = useRouter()
   const searchParams = useSearchParams()

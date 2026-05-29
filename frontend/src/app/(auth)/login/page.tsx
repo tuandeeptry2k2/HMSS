@@ -2,6 +2,8 @@ import { Suspense } from 'react'
 import { LoginForm } from './LoginForm'
 import { AuthHostelIllustration } from '@/components/shared/auth-hostel-illustration'
 
+export const dynamic = 'force-dynamic'
+
 export default function LoginPage() {
   return (
     <div className="flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-8">
