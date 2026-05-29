@@ -43,10 +43,15 @@ export function useAuth() {
     setUser(readAuthUser())
     setIsLoading(false)
 
-    // Sync across components when login/logout happens
     const onAuthChange = () => setUser(readAuthUser())
-    window.addEventListener(AUTH_CHANGE_EVENT, onAuthChange)
-    return () => window.removeEventListener(AUTH_CHANGE_EVENT, onAuthChange)
+    try {
+      window.addEventListener(AUTH_CHANGE_EVENT, onAuthChange)
+    } catch { /* ignore */ }
+    return () => {
+      try {
+        window.removeEventListener(AUTH_CHANGE_EVENT, onAuthChange)
+      } catch { /* ignore */ }
+    }
   }, [])
 
   const login = useCallback((data: SignInResponseDto) => {
@@ -57,16 +62,19 @@ export function useAuth() {
       role: data.role as AuthUser['role'],
       token: data.token,
     }
-    localStorage.setItem(TOKEN_KEY, data.token)
-    localStorage.setItem(USER_KEY, JSON.stringify(authUser))
+    try {
+      localStorage.setItem(TOKEN_KEY, data.token)
+      localStorage.setItem(USER_KEY, JSON.stringify(authUser))
+    } catch { /* ignore */ }
     setUser(authUser)
-    // Notify other useAuth instances (e.g. Navbar)
     window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
   }, [])
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY)
-    localStorage.removeItem(USER_KEY)
+    try {
+      localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem(USER_KEY)
+    } catch { /* ignore */ }
     document.cookie = 'hmss_token=; path=/; max-age=0'
     setUser(null)
     window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
