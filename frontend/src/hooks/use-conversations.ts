@@ -34,7 +34,12 @@ export function useConversations() {
 
   // SignalR: listen for ConversationListUpdated to auto-refresh
   useEffect(() => {
-    const token = localStorage.getItem('hmss_token')
+    let token: string | null = null
+    try {
+      token = localStorage.getItem('hmss_token')
+    } catch {
+      return
+    }
     if (!token) return
 
     let stopped = false

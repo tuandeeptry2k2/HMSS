@@ -19,14 +19,19 @@ function isTokenValid(token: string): boolean {
 /** Read current auth state from localStorage */
 function readAuthUser(): AuthUser | null {
   try {
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') return null
     const token = localStorage.getItem(TOKEN_KEY)
     const userStr = localStorage.getItem(USER_KEY)
     if (token && userStr && isTokenValid(token)) {
       return JSON.parse(userStr)
     }
   } catch { /* ignore */ }
-  localStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(USER_KEY)
+  try {
+    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem(USER_KEY)
+    }
+  } catch { /* ignore */ }
   return null
 }
 

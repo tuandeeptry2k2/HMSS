@@ -19,6 +19,7 @@ interface ChatNotification {
 /** Reads unread chat count from localStorage */
 export function getUnreadChatCount(): number {
   try {
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') return 0
     const items: ChatNotification[] = JSON.parse(localStorage.getItem(UNREAD_KEY) ?? '[]')
     return items.length
   } catch { return 0 }
@@ -26,30 +27,31 @@ export function getUnreadChatCount(): number {
 
 /** Clears unread chat notifications (call when user opens chat page) */
 export function clearUnreadChat(conversationId?: string) {
-  if (!conversationId) {
-    localStorage.setItem(UNREAD_KEY, '[]')
-  } else {
-    try {
-      const items: ChatNotification[] = JSON.parse(localStorage.getItem(UNREAD_KEY) ?? '[]')
-      localStorage.setItem(UNREAD_KEY, JSON.stringify(items.filter(i => i.conversationId !== conversationId)))
-    } catch {
+  try {
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') return
+    if (!conversationId) {
       localStorage.setItem(UNREAD_KEY, '[]')
+    } else {
+      try {
+        const items: ChatNotification[] = JSON.parse(localStorage.getItem(UNREAD_KEY) ?? '[]')
+        localStorage.setItem(UNREAD_KEY, JSON.stringify(items.filter(i => i.conversationId !== conversationId)))
+      } catch {
+        localStorage.setItem(UNREAD_KEY, '[]')
+      }
     }
-  }
-  window.dispatchEvent(new Event('hmss-chat-unread-change'))
+    window.dispatchEvent(new Event('hmss-chat-unread-change'))
+  } catch { /* ignore */ }
 }
 
 function addUnread(notif: ChatNotification) {
   try {
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') return
     const items: ChatNotification[] = JSON.parse(localStorage.getItem(UNREAD_KEY) ?? '[]')
-    // Avoid duplicates, keep last 50
     const filtered = items.filter(i => i.id !== notif.id)
     filtered.unshift(notif)
     localStorage.setItem(UNREAD_KEY, JSON.stringify(filtered.slice(0, 50)))
-  } catch {
-    localStorage.setItem(UNREAD_KEY, JSON.stringify([notif]))
-  }
-  window.dispatchEvent(new Event('hmss-chat-unread-change'))
+    window.dispatchEvent(new Event('hmss-chat-unread-change'))
+  } catch { /* ignore */ }
 }
 
 /**
