@@ -12,16 +12,28 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const onScroll = () => setScrolled(typeof window !== 'undefined' ? window.scrollY > 10 : false)
+    try {
+      window.addEventListener('scroll', onScroll, { passive: true })
+    } catch { /* ignore */ }
+    return () => {
+      try {
+        window.removeEventListener('scroll', onScroll)
+      } catch { /* ignore */ }
+    }
   }, [])
 
   // Close mobile menu on route change via escape key
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    try {
+      window.addEventListener('keydown', onKey)
+    } catch { /* ignore */ }
+    return () => {
+      try {
+        window.removeEventListener('keydown', onKey)
+      } catch { /* ignore */ }
+    }
   }, [])
 
   const roleLinks = () => {

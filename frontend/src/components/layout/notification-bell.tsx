@@ -90,14 +90,20 @@ export function NotificationBell() {
     return () => clearInterval(interval)
   }, [isAuthenticated, fetchNotifications])
 
-  // Close dropdown on outside click
-  useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
-  }, [])
+// Close dropdown on outside click
+   useEffect(() => {
+     const handleClick = (e: MouseEvent) => {
+       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+     }
+     try {
+       document.addEventListener('mousedown', handleClick)
+     } catch { /* ignore */ }
+     return () => {
+       try {
+         document.removeEventListener('mousedown', handleClick)
+       } catch { /* ignore */ }
+     }
+   }, [])
 
   const unreadCount = notifications.filter(n => !n.read).length
 

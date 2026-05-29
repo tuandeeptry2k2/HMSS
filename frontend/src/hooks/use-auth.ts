@@ -65,20 +65,20 @@ export function useAuth() {
     try {
       localStorage.setItem(TOKEN_KEY, data.token)
       localStorage.setItem(USER_KEY, JSON.stringify(authUser))
+      window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
     } catch { /* ignore */ }
     setUser(authUser)
-    window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
   }, [])
 
   const logout = useCallback(() => {
     try {
       localStorage.removeItem(TOKEN_KEY)
       localStorage.removeItem(USER_KEY)
+      window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
+      window.location.href = '/login'
     } catch { /* ignore */ }
     document.cookie = 'hmss_token=; path=/; max-age=0'
     setUser(null)
-    window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
-    window.location.href = '/login'
   }, [])
 
   return { user, login, logout, isAuthenticated: !!user, isLoading }

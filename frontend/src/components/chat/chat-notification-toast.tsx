@@ -89,7 +89,12 @@ export function ChatNotificationToast() {
   useEffect(() => {
     if (!isAuthenticated || !user || user.role === 'SystemAdmin') return
 
-    const token = localStorage.getItem('hmss_token')
+    let token: string | null = null
+    try {
+      token = localStorage.getItem('hmss_token')
+    } catch {
+      return
+    }
     if (!token) return
 
     let stopped = false

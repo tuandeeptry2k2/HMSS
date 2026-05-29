@@ -17,8 +17,14 @@ export function FloatingChatButton() {
   useEffect(() => {
     const sync = () => setUnread(getUnreadChatCount())
     sync()
-    window.addEventListener('hmss-chat-unread-change', sync)
-    return () => window.removeEventListener('hmss-chat-unread-change', sync)
+    try {
+      window.addEventListener('hmss-chat-unread-change', sync)
+    } catch { /* ignore */ }
+    return () => {
+      try {
+        window.removeEventListener('hmss-chat-unread-change', sync)
+      } catch { /* ignore */ }
+    }
   }, [])
 
   if (!isAuthenticated || !user || user.role === 'SystemAdmin') return null
